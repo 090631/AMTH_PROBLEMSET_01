@@ -1,0 +1,182 @@
+program qs_1
+    implicit none
+    real::a,b,p,pold,tol,er
+    integer::i
+    open(12,file="out1q1.txt")
+    a=2.0
+    b=3.0
+    tol=1.0e-4
+    i=0
+    write(12,'(A14,3A16,A20)')"Iteration No","   a   ","   b   ","   Pn   ","      |Pn-Pn-1|/|Pn|"
+     do
+        i=i+1
+        p=(a+b)/2
+
+        if(i==1)then
+            write(12,'(I14,3F16.6,A20)')i,a,b,p,"_"
+        else
+            er=abs(p-pold)/abs(p)
+             write(12,'(I14,3F16.6,F20.6)')i,a,b,p,er
+             if(er<tol)exit
+        end if
+        if(f(a)*f(p)<0)then
+            b=p
+        else
+            a=p
+        end if
+        pold=p
+     end do
+
+     contains
+
+     function f(x) result(res)
+        real,intent(in)::x
+        real::res
+        res=x**3-4.0*x-9.0
+    end function
+end program
+
+
+
+program qs_2
+    implicit none
+    real::p0,p1,p2,tol,abs_er
+    integer::i
+
+    open(13,file="out1q2.txt")
+
+    p0=0.0
+    p1=1.0
+    tol=1.0e-6
+    i=0
+
+    write(13,'(3A16,A20)')" Iteration No. ","        Pn-1   ","         Pn    ","        Abs Error  "
+
+    do
+        i=i+1
+        p2=p1-(f(p1)*(p1 - p0))/(f(p1)-f(p0))
+        abs_er=abs(p2-p1)
+
+        write(13,'(I16,2F16.6,F20.6)')i,p1,p2,abs_er
+
+        if(abs_er<tol)exit
+
+        p0=p1
+        p1=p2
+    end do
+
+    close(13)
+
+contains
+
+    function f(x) result(res)
+        real,intent(in)::x
+        real::res
+        res=exp(-x)-x
+    end function f
+
+end program qs_2
+
+
+program qs_3
+    implicit none
+    real::p0,p1,p2,tol,abs_er,pold
+    integer::i
+
+    open(13,file="out1q2.txt")
+
+    p0=1.0
+    p1=2.0
+    tol=1.0e-5
+    pold=2.0
+    i=0
+    write(13,'(3A16,A20)')" Iteration No. ","       Pn-1   ","        Pn     ","           |Pn-Pn-1|  "
+
+    do
+        i=i+1
+        p2=p1-(f(p1)*(p1 -p0))/(f(p1)-f(p0))
+        abs_er=abs(p2-pold)
+        write(13,'(I16,2F16.6,F20.6)')i,p1,p2,abs_er
+        if(abs_er<tol)exit
+        if(f(p0)*f(p2)<0)then
+            p1=p2
+        else
+            p0=p2
+        end if
+        pold=p2
+    end do
+    contains
+
+    function f(x) result(res)
+        real,intent(in)::x
+        real::res
+        res=log(x)+x**2-3.0
+    end function f
+
+end program
+
+
+program qs_4
+    real::pn,po,er,tol
+    integer::i
+    po=0.5
+    tol=1.0e-4
+    i=0
+    open(13,file="out1q4.txt")
+    write(13,'(3A16,A20)')"Iteration No.","Pn-1","pn","|Pn-Pn-1|/|Pn|"
+
+    do
+        i=i+1
+        pn=g(po)
+        er=abs(pn-po)/abs(pn)
+        write(13,'(I16,2F16.6,F20.6)')i,po,pn,er
+        if(er<tol)exit
+        po=pn
+    end do
+
+    contains
+
+    function g(x) result(res)
+        real,intent(in)::x
+        real::res
+        res=1.0/(1.0+x**2)
+    end function g
+end program
+
+program qs_5
+    real,dimension(4)::x
+    real::pn,po,er,tol
+    integer::i,k
+    x=[0.0,-1.0,2.0,-2.5]
+    tol=1.0e-4
+
+    open(13,file="out1q5.txt")
+
+ do k=1,4
+    po=x(k)
+    i=0
+    write(13,*)"(",k,")"
+    write(13,'(3A16,A20)')"Iteration No.","Pn-1","pn","|Pn-Pn-1|/|Pn|"
+    do
+        i=i+1
+        pn=po-f(po)/df(po)
+        er=abs(pn-po)/abs(pn)
+        write(13,'(I16,2F16.6,F20.6)')i,po,pn,er
+        if(er<tol)exit
+        po=pn
+    end do
+ end do
+    contains
+
+    function f(x) result(res)
+        real,intent(in)::x
+        real::res
+        res=exp(x)-3*x
+    end function f
+
+    function df(x) result(res)
+        real,intent(in)::x
+        real::res
+        res=exp(x)-3
+    end function df
+end program
